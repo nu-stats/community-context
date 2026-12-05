@@ -15,7 +15,7 @@ This tool gathers and organizes public data for you: the cities where your group
 
 For that reason the tool has **built-in learning checks**. You cannot see the final results until you pass them. They are short, and if you read the data you are working with and watch the video, you will pass them without trouble. They are described in detail in [The learning checks](#the-learning-checks) below. Please read that section before you start, so nothing surprises you.
 
-Also: **do not rush.** The two parts open on different dates on purpose. Take each part in a few sittings. Use the same browser each time, and do not clear your browser's saved data between sittings, because the tool keeps your place there.
+Also: **do not rush.** The two parts can open on different dates. Take each part in a few sittings. Use the same browser each time, and do not clear your browser's saved data between sittings, because the tool keeps your place there.
 
 ---
 
@@ -98,7 +98,7 @@ For each of your three indicators and each period: the weighted average and the 
 
 ## Part 3. How to get the crime data for the same cities
 
-**Part 3 opens on a later date than Part 2.** Until then, the Part 3 option is marked "(closed)" and the crime columns do not appear. Finish Part 2 first.
+**Part 3 may open on a different date than Part 2.** While it is closed, the Part 3 option is marked "(closed)" and the crime columns do not appear. When it is open the page starts on Part 3; choose Part 2 from the list if you need it.
 
 ### What the crime data are
 
@@ -162,16 +162,17 @@ The tool accepts your number if it matches to the rounding shown: percentages to
 
 ### What happens when you miss
 
-#### Lockout waits get longer each time: 15, then 30, then 45 minutes
+#### Waits after missed answers
 
 - **Questions in Step B.**
   - *First wrong answer:* you get a **hint** (not the answer). Try again.
-  - *Second wrong answer on the same question:* that is a **lockout**. The questions close for a wait that starts at **15 minutes** and grows each time you are locked out: **15 minutes the first lockout, 30 the second, 45 the third and every one after.** A "take a break" box shows the time left. While you wait, watch the video again, read the text version, and try the **practice examples** (small three-city weighted averages, as many as you like). When the wait is over, the question you missed is replaced by a **new question**.
-  - *Fourth lockout* (counted across your whole visit, over all groups and parts): the tool stops and says **"Something is not landing."** You are asked to **meet with your instructor**. They will go over how a weighted average is made with you and give you a **release word** to continue. This is meant as help: four lockouts is a sign something is not clear yet, and a conversation is faster than more guessing.
-- **Look-ups in Step C.** If a number does not match, the tool says to check the city, the period and the units, and reminds you that the number comes from either the decennial census or an American Community Survey estimate (1-year or 5-year). After a **second wrong entry for the same look-up**, the tool names the **exact year and release** you need (for example "the American Community Survey 5-year estimates, 2006-2010"). After **three wrong entries for the same look-up** there is a wait, on the same growing schedule as the questions (**15, then 30, then 45 minutes**, counted on its own). Look-up waits do not count toward the "meet with your instructor" rule, because a mismatch can come from the source you used rather than from not understanding.
+  - *Second wrong answer on the same question:* that is a **lockout**. The questions close for a wait that gets longer each time you are locked out. A "take a break" box shows the time left. While you wait, watch the video again, read the text version, and try the **practice examples** (small three-city weighted averages, as many as you like). When the wait is over, the question you missed is replaced by a **new question**.
+  - *Fourth lockout* (counted across your whole visit, over all groups, in Part 2 only): the tool stops and says **"Something is not landing."** You are asked to **meet with your instructor**. They will go over how a weighted average is made with you and give you a **release word** to continue. This is meant as help: four lockouts is a sign something is not clear yet, and a conversation is faster than more guessing.
+- **Look-ups in Step C.** If a number does not match, the tool says to check the city, the period and the units, and reminds you that the number comes from either the decennial census or an American Community Survey estimate (1-year or 5-year). After a **second wrong entry for the same look-up**, the tool names the **exact year and release** you need (for example "the American Community Survey 5-year estimates, 2006-2010"). After **three wrong entries for the same look-up** there is a wait that also gets longer each time (counted on its own). Look-up waits do not count toward the "meet with your instructor" rule, because a mismatch can come from the source you used rather than from not understanding.
+- **Part 3 (crime) is gentler.** After a wrong answer on a question or a look-up you take a short break, then try that same one again. After a second wrong answer the tool shows you the answer (or the real value, with a link to where it comes from) and you move on.
 - **Everything is recorded.** Your completion record (below) includes your wrong tries on questions and look-ups, your lockouts, and any meeting release. Your instructor can see these.
 
-Because the waits grow and can reach **45 minutes**, **do not leave the checks to the last minute.** A lockout late at night before a deadline cannot be waited out in time.
+Because the waits can grow long, **do not leave the checks to the last minute.** A lockout late at night before a deadline cannot be waited out in time.
 
 ### After you pass: your completion code
 

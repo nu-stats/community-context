@@ -348,10 +348,10 @@ function taskHtml(q, n) {
 function lockHtml() {
   const at = new Date(gate.lockedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   if (!gate.practice) gate.practice = newTask();
-  if (isP3()) return `<div class="question lockbox"><p><b>Take a ${P3_BREAK_MINUTES === 5 ? 'five' : P3_BREAK_MINUTES}-minute break, then try again.</b> Question ${gate.lockedQ + 1} will be here at ${esc(at)} (<b id="lockleft">${leftText(gate.lockedUntil)}</b> from now).</p>` +
+  if (isP3()) return `<div class="question lockbox"><p><b>Take a short break, then try again.</b> Question ${gate.lockedQ + 1} will be here at ${esc(at)} (<b id="lockleft">${leftText(gate.lockedUntil)}</b> from now).</p>` +
     '<p>If you like, watch the video again or open "Read it instead" above.</p></div>';
   return `<div class="question lockbox"><p><b>Take a break.</b> You missed question ${gate.lockedQ + 1} twice, so the questions open again in <b id="lockleft">${leftText(gate.lockedUntil)}</b> (at ${esc(at)}). Then you get a new question.</p>` +
-    '<p class="muted">The wait grows each time: 15 minutes the first lockout, 30 the second, 45 the third and every one after.</p>' +
+    '' +
     '<p>Use the time: watch the video again, or open "Read it instead" above, and try the practice example below as many times as you like.</p>' +
     (PRACTICE_URL ? `<p><a href="${esc(PRACTICE_URL)}" target="_blank" rel="noopener">More practice</a></p>` : '') +
     '<h4>Practice</h4>' + practiceHtml(gate.practice, 'prac', 'Weighted average rate:') + '<p><button type="button" id="pracnew">Another example</button></p></div>';
@@ -363,8 +363,8 @@ function meetingHtml() {
 }
 function spotLockHtml() {
   const at = new Date(gate.spotLockUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  if (isP3()) return `<div class="question lockbox"><p><b>Take a ${P3_BREAK_MINUTES === 5 ? 'five' : P3_BREAK_MINUTES}-minute break, then try again.</b> The look-ups open again at ${esc(at)} (<b id="lockleft">${leftText(gate.spotLockUntil)}</b> from now).</p><p>When you come back, check the city and state, the year, and the units.</p></div>`;
-  return `<div class="question lockbox"><p><b>Take a break.</b> Several entries did not match, so the look-ups open again in <b id="lockleft">${leftText(gate.spotLockUntil)}</b> (at ${esc(at)}).</p><p>Use the time to check, for each city: that you have the right city and state, the right survey or year, and the right units (a percent to one decimal, a whole number for population, crimes per 100,000 residents for crime).</p><p class="muted">The wait grows each time: 15 minutes the first time, 30 the second, 45 the third and every one after.</p></div>`;
+  if (isP3()) return `<div class="question lockbox"><p><b>Take a short break, then try again.</b> The look-ups open again at ${esc(at)} (<b id="lockleft">${leftText(gate.spotLockUntil)}</b> from now).</p><p>When you come back, check the city and state, the year, and the units.</p></div>`;
+  return `<div class="question lockbox"><p><b>Take a break.</b> Several entries did not match, so the look-ups open again in <b id="lockleft">${leftText(gate.spotLockUntil)}</b> (at ${esc(at)}).</p><p>Use the time to check, for each city: that you have the right city and state, the right survey or year, and the right units (a percent to one decimal, a whole number for population, crimes per 100,000 residents for crime).</p></div>`;
 }
 function spotHtml(s, n) {
   const src = CRIME.includes(s.v) ? WHERE.crime : WHERE.census;
