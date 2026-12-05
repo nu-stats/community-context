@@ -20,6 +20,11 @@ const WAIT_SCHEDULE_MINUTES = [15, 30, 45];
 const waitMinutesFor = (n) => WAIT_SCHEDULE_MINUTES[Math.min(Math.max(n, 1), WAIT_SCHEDULE_MINUTES.length) - 1];
 // Look-ups: this many wrong entries for the same value start the same wait (each entry is checked against a fingerprint, so this stops guessing in a loop).
 const SPOT_TRIES = 3;
+// Part 3 (crime) uses a gentler rule: after the 1st wrong answer on an item she takes one break of this many minutes
+// and tries once more; after the 2nd wrong answer she is shown where to find it and moves on (recorded as "shown",
+// not as correct). Part 2 keeps the rule above.
+const P3_BREAK_MINUTES = 5;
+const P3_MISSES_BEFORE_SHOWN = 2;
 // Missing the same question twice is a lockout. After this many lockouts (counted over the whole visit, across
 // groups) the page stops and asks the student to meet with the instructor, who gives her the release word.
 // (One more than WAIT_SCHEDULE_MINUTES has entries, so the student gets all three graduated waits first.)
@@ -44,6 +49,20 @@ const RELEASE_LABEL = {
   '2006_10': 'the American Community Survey 5-year estimates, 2006-2010',
   '2020_24': 'the American Community Survey 5-year estimates, 2020-2024',
 };
+// Links shown with the value when a look-up is given to her (Part 3).
+const LINKS = {
+  census: [['the Census Bureau data site', 'https://data.census.gov/']],
+  crime: [['the FBI Crime Data Explorer', 'https://cde.ucr.fbi.gov/LATEST/webapp/#/pages/home'], ['the FBI yearly crime reports (Crime in the U.S.)', 'https://ucr.fbi.gov/crime-in-the-u.s']],
+};
+const linkHtml = (isCrime) => LINKS[isCrime ? 'crime' : 'census'].map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' or ');
+// The real value of a look-up, written the way she was asked to type it.
+function spotValueText(s) {
+  const x = s.y ? cities.year_values[s.y][s.v][s.i] : cities.values[s.p][s.v][s.i];
+  if (x === null || x === undefined) return '';
+  if (s.v === 'population') return int(x);
+  if (CRIME.includes(s.v)) { const slot = spotData && spotData.slots.find(([v, p]) => v === s.v && p === (s.y || s.p)); return slot && slot[2] === 'tenth' ? dec(x, 1) : int(x); }
+  return dec(x, 1) + '%';
+}
 const WHAT = {
   population: 'the total population of the city',
   foreign_born_percent: 'the foreign-born residents as a percent of all residents of the city',
@@ -240,6 +259,7 @@ function gatesPrepare() {
   rngState = gate.rs | 0;
 }
 
+const isP3 = () => gateKey.split('|')[3] === '3';
 const locked = () => gate.lockedUntil && Date.now() < gate.lockedUntil;
 const spotLocked = () => gate.spotLockUntil && Date.now() < gate.spotLockUntil;
 function releaseLock() {
@@ -247,12 +267,13 @@ function releaseLock() {
   if (gate.spotLockUntil && Date.now() >= gate.spotLockUntil) { gate.spotLockUntil = 0; gate.spots.forEach((s) => { s.tries = 0; s.msg = ''; }); }
   if (gate.lockedUntil && Date.now() >= gate.lockedUntil) {
     const n = gate.lockedQ, q = gate.qs[n];
-    if (q) { const id = gate.unused.shift(); gate.qs[n] = makeQ(id || q.id, gate.bank); }
-    gate.lockedUntil = 0; gate.lockedQ = -1;
+    if (q && !gate.keepQ) { const id = gate.unused.shift(); gate.qs[n] = makeQ(id || q.id, gate.bank); }
+    gate.lockedUntil = 0; gate.lockedQ = -1; gate.keepQ = false; // Part 3: the same question comes back after the break
   }
 }
 
 function gatesRender() {
+  if (typeof surpriseSync === 'function') surpriseSync();
   const box = $('gates'), results = $('resultsblock');
   clearInterval(lockTimer);
   if (!box) return;
@@ -309,6 +330,7 @@ function videoHtml() {
 }
 function questionHtml(q, n) {
   if (q.needTask) return taskHtml(q, n);
+  if (q.shown) return `<div class="question"><p><b>${n + 1}.</b> ${esc(q.text)}</p><p><b>I got you on this one.</b> Thanks for all of your hard work this semester. The answer is: <b>${esc(q.correct)}</b>. ${esc(q.why)} You can move on.</p></div>`;
   const state = q.right ? '<span class="good">Right.</span>' : q.wrong ? `<span class="bad">Not quite.</span> Hint: ${esc(q.hint)} Try again.` : '';
   return `<div class="question"><p><b>${n + 1}.</b> ${esc(q.text)}</p><div class="opts">` +
     q.choices.map((c, k) => `<label><input type="radio" name="q${n}" value="${k}"${q.picked === c ? ' checked' : ''}${q.right ? ' disabled' : ''}> ${esc(c)}</label>`).join('') +
@@ -326,6 +348,8 @@ function taskHtml(q, n) {
 function lockHtml() {
   const at = new Date(gate.lockedUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   if (!gate.practice) gate.practice = newTask();
+  if (isP3()) return `<div class="question lockbox"><p><b>Take a ${P3_BREAK_MINUTES === 5 ? 'five' : P3_BREAK_MINUTES}-minute break, then try again.</b> Question ${gate.lockedQ + 1} will be here at ${esc(at)} (<b id="lockleft">${leftText(gate.lockedUntil)}</b> from now).</p>` +
+    '<p>If you like, watch the video again or open "Read it instead" above.</p></div>';
   return `<div class="question lockbox"><p><b>Take a break.</b> You missed question ${gate.lockedQ + 1} twice, so the questions open again in <b id="lockleft">${leftText(gate.lockedUntil)}</b> (at ${esc(at)}). Then you get a new question.</p>` +
     '<p class="muted">The wait grows each time: 15 minutes the first lockout, 30 the second, 45 the third and every one after.</p>' +
     '<p>Use the time: watch the video again, or open "Read it instead" above, and try the practice example below as many times as you like.</p>' +
@@ -339,12 +363,14 @@ function meetingHtml() {
 }
 function spotLockHtml() {
   const at = new Date(gate.spotLockUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (isP3()) return `<div class="question lockbox"><p><b>Take a ${P3_BREAK_MINUTES === 5 ? 'five' : P3_BREAK_MINUTES}-minute break, then try again.</b> The look-ups open again at ${esc(at)} (<b id="lockleft">${leftText(gate.spotLockUntil)}</b> from now).</p><p>When you come back, check the city and state, the year, and the units.</p></div>`;
   return `<div class="question lockbox"><p><b>Take a break.</b> Several entries did not match, so the look-ups open again in <b id="lockleft">${leftText(gate.spotLockUntil)}</b> (at ${esc(at)}).</p><p>Use the time to check, for each city: that you have the right city and state, the right survey or year, and the right units (a percent to one decimal, a whole number for population, crimes per 100,000 residents for crime).</p><p class="muted">The wait grows each time: 15 minutes the first time, 30 the second, 45 the third and every one after.</p></div>`;
 }
 function spotHtml(s, n) {
   const src = CRIME.includes(s.v) ? WHERE.crime : WHERE.census;
   const unit = s.v === 'population' ? 'a whole number' : CRIME.includes(s.v) ? 'a number (crimes per 100,000 residents)' : 'a percent (one decimal)';
   const pooled = !!s.y;
+  if (s.shown) return `<div class="question"><p><b>${n + 1}.</b> <b>${esc(cities.city[s.i])}, ${esc(cities.state[s.i])}</b>: <code>${esc(s.v)}</code>, ${esc(pooled ? `the year ${s.y}` : PERIOD_LABEL[s.p])}.</p><p><b>I got you on this one.</b> Thanks for all of your hard work this semester.</p><p>The value is <b>${esc(spotValueText(s))}</b> (${esc(WHAT[s.v])}).</p><p class="muted">You could have found it in ${linkHtml(CRIME.includes(s.v))}: open ${esc(src)}. You can move on.</p></div>`;
   return `<div class="question"><p><b>${n + 1}.</b> <b>${esc(cities.city[s.i])}, ${esc(cities.state[s.i])}</b>: <code>${esc(s.v)}</code>, ${esc(pooled ? `the year ${s.y}` : PERIOD_LABEL[s.p])}.</p>` +
     (pooled ? `<p class="muted">The hidden cell is the ${esc(YEARS_LABEL[s.p])} rate, which is a weighted average of the rates of the single years in that period (each year weighted by the city's population that year). One year cannot be read off it, so look up the year ${esc(s.y)} on its own.</p>` : '') +
     `<p class="muted">This is ${esc(WHAT[s.v])}. Look it up in ${esc(src)}. Type ${unit}.</p>` +
@@ -369,7 +395,10 @@ function wireGates() {
     q.right = q.picked === q.correct; q.wrong = !q.right;
     if (q.wrong) {
       q.tries++; gate.wrongQ++;
-      if (q.tries >= 2) {
+      if (isP3()) {
+        if (q.tries >= P3_MISSES_BEFORE_SHOWN) { q.shown = true; q.right = true; q.wrong = false; gate.shownQ = (gate.shownQ || 0) + 1; }
+        else { gate.lockedUntil = Date.now() + P3_BREAK_MINUTES * 60000; gate.lockedQ = n; gate.keepQ = true; gate.practice = newTask(); }
+      } else if (q.tries >= 2) {
         gate.lockouts = (gate.lockouts || 0) + 1;
         setLockCount(lockCount() + 1);
         if (lockCount() >= MEETING_AFTER) { gate.meeting = true; gate.lockedQ = n; }
@@ -417,7 +446,11 @@ function wireGates() {
     s.ok = ok; s.msg = ok ? '' : 'That does not match. Check the city, the period, and the units.';
     if (!ok) {
       gate.wrongSpot++; s.tries = (s.tries || 0) + 1;
-      if (s.tries >= SPOT_TRIES) { setSpotLockCount(spotLockCount() + 1); gate.spotLockUntil = Date.now() + waitMinutesFor(spotLockCount()) * 60000; s.tries = 0; }
+      if (isP3()) {
+        s.fails = (s.fails || 0) + 1; // never reset by a break
+        if (s.fails >= P3_MISSES_BEFORE_SHOWN) { s.ok = true; s.shown = true; s.msg = ''; gate.shownSpot = (gate.shownSpot || 0) + 1; }
+        else { s.msg = ''; gate.spotLockUntil = Date.now() + P3_BREAK_MINUTES * 60000; }
+      } else if (s.tries >= SPOT_TRIES) { setSpotLockCount(spotLockCount() + 1); gate.spotLockUntil = Date.now() + waitMinutesFor(spotLockCount()) * 60000; s.tries = 0; }
     }
     if (gate.spots.every((x) => x.ok)) { gate.done = true; await makeCode(); drawTop(); drawData(); }
     gatesRender();
@@ -427,9 +460,10 @@ function wireGates() {
 // ---- completion code ----
 function recordText() {
   const g = current.g;
-  const qs = gate.qs.map((q) => `${q.id}=${q.picked}`).join(';');
-  const sp = gate.spots.map((s) => `${cities.code[s.i]}:${s.v}:${s.y || s.p}=${String(s.typed).trim()}`).join(';');
-  return [`email ${studentEmail}`, groups.names[g], PERIOD_LABEL[current.rankBy], `part ${$('part').value}`, current.vars.join(','), `prediction ${gate.pred}`, qs, sp, `wrong tries: questions ${gate.wrongQ}, look-ups ${gate.wrongSpot}, tasks ${gate.wrongTask}; lockouts ${gate.lockouts || 0}, meetings ${gate.meetings || 0}`].join(' | ');
+  const qs = gate.qs.map((q) => `${q.id}=${q.picked}${q.shown ? ' [answer shown]' : ''}`).join(';');
+  const sp = gate.spots.map((s) => `${cities.code[s.i]}:${s.v}:${s.y || s.p}=${s.shown ? '[value shown]' : String(s.typed).trim()}`).join(';');
+  const shownNote = (gate.shownQ || gate.shownSpot) ? `; shown after a repeat miss: questions ${gate.shownQ || 0}, look-ups ${gate.shownSpot || 0}` : '';
+  return [`email ${studentEmail}`, groups.names[g], PERIOD_LABEL[current.rankBy], `part ${$('part').value}`, current.vars.join(','), `prediction ${gate.pred}`, qs, sp, `wrong tries: questions ${gate.wrongQ}, look-ups ${gate.wrongSpot}, tasks ${gate.wrongTask}; lockouts ${gate.lockouts || 0}, meetings ${gate.meetings || 0}${shownNote}`].join(' | ');
 }
 async function makeCode() {
   const record = recordText();
@@ -440,7 +474,8 @@ async function makeCode() {
   gate.code = `${hex.slice(0, 4)}-${hex.slice(4, 8)}-${hex.slice(8, 12)}`;
 }
 function completionHtml() {
-  return `<h3>You passed all three steps</h3><p>Your results are below. Paste this completion code, and the record line under it, at the top of your submission, before your write-up.</p>` +
+  const given = gate.spots.map((s, n) => (s.shown ? spotHtml(s, n) : '')).join('');
+  return `${given}<h3>You passed all three steps</h3><p>Your results are below. Paste this completion code, and the record line under it, at the top of your submission, before your write-up.</p>` +
     `<p class="code"><b>${esc(gate.code)}</b></p><p class="muted recordline" id="record">${esc(gate.record)}</p><p class="noprint"><button type="button" id="copycode">Copy the code and record</button> <span id="copied" class="good"></span></p>`;
 }
 document.addEventListener('click', (e) => {
