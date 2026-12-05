@@ -163,6 +163,9 @@ async function start() {
   setInterval(async () => { const before = JSON.stringify([partOpen('2'), partOpen('3')]); await loadSchedule(); partLabels(); if (JSON.stringify([partOpen('2'), partOpen('3')]) !== before) render(); }, 60000);
   applyAssignment();
   showHow();
+  // The page opens on Part 3 (crime) whenever Part 3 is open. While it is closed it opens on Part 2, so a student
+  // is not greeted by a "closed" message; she can still pick either part.
+  $('part').value = partOpen('3') ? '3' : '2';
   setPart();
   $('part').addEventListener('change', () => { setPart(); render(); });
   ['group', 'rank', 'v1', 'v2', 'v3', 'v4', 'v5'].forEach((id) => $(id).addEventListener('change', render));
