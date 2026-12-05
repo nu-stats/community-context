@@ -52,7 +52,7 @@ const RELEASE_LABEL = {
 // Links shown with the value when a look-up is given to her (Part 3).
 const LINKS = {
   census: [['the Census Bureau data site', 'https://data.census.gov/']],
-  crime: [['the FBI Crime Data Explorer', 'https://cde.ucr.fbi.gov/LATEST/webapp/#/pages/home'], ['the FBI yearly crime reports (Crime in the U.S.)', 'https://ucr.fbi.gov/crime-in-the-u.s']],
+  crime: [['the FBI Crime Data Explorer', 'https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/home'], ['the FBI yearly crime reports (Crime in the U.S.)', 'https://ucr.fbi.gov/crime-in-the-u.s']],
 };
 const linkHtml = (isCrime) => LINKS[isCrime ? 'crime' : 'census'].map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(' or ');
 // The real value of a look-up, written the way she was asked to type it.
