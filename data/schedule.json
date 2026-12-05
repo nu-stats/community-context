@@ -9,7 +9,7 @@
   "part3": {
     "opens": null,
     "closes": null,
-    "locked": true,
+    "locked": false,
     "message": ""
   }
 }
