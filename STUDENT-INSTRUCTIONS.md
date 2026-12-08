@@ -81,12 +81,7 @@ Open **Weighted averages**. The results are hidden at first. You pass three shor
 
 ### Step 5. The Calculations tab: how each weighted average is made
 
-The **Calculations** tab opens once you pass the learning checks. It shows the formula, weighted average = (sum of group size x value) / (sum of group size), the four steps to calculate it by hand, and for each of your three indicators and each period:
-
-- *Number of cities with a value* (a city with no value is left out of that indicator's calculation, and so is its weight).
-- *Sum of the group sizes (the weights)*.
-- *Sum of (group size x value)*: each city's group size times its value, added up.
-- **Weighted average** = the sum of (group size x value) divided by the sum of the group sizes.
+The **Calculations** tab opens once you pass the learning checks. It shows the formula, weighted average = (sum of group size x value) / (sum of group size), the four steps to calculate it by hand, and one table with the **weighted average** of each of your three indicators for each period, with the **number of cities with a value** under each one. A city with no value is left out of that indicator's calculation, and so is its weight.
 
 Rebuild one weighted average by hand from the Top 50 table, so you can explain where it comes from.
 
@@ -122,17 +117,17 @@ On **Start here**, keep the same email, group and ranking period as in Part 2 (s
 
 The table now shows `population`, `foreign_born_percent` and the three crime rates for your 50 cities (the same cities and the same group sizes as in Part 2).
 
-**Some cities have no value for a period.** The city did not report to the FBI, reported incomplete data, or is not in the table. (For example, Chicago has no rape counts before 2013, so its violent and overall rates are blank for 2000 and 2006-2010.) A blank stays blank. That city is left out of that rate's calculation: the sum of the weights counts only cities with a value, and the Calculations tab shows **the number of cities with a value**. Fewer cities means your weighted average describes fewer of your 50 cities. Report this in your paper.
+**Some cities have no value for a period.** The city did not report to the FBI, reported incomplete data, or is not in the table. (For example, Chicago has no rape counts before 2013, so its violent and overall rates are blank for 2000 and 2006-2010.) A blank stays blank. That city is left out of that rate's calculation: the sum of the weights counts only cities with a value, and the Calculations tab shows **the number of cities with a value** under each weighted average. Fewer cities means your weighted average describes fewer of your 50 cities. Report this in your paper.
 
 ### Step 3. Learning checks, then the results
 
 The learning checks (A, B and C) start again for Part 3, with new questions and new look-ups. In Part 3 Step C, one of your look-ups may be a **crime rate**: the tool names one city, one rate and **one year**, and you work that year's rate out from the FBI's table for that year (the tool tells you how). For 2000 that is the period itself. For a pooled period the hidden cell is the 2006-2010 or 2020-2024 rate, which is a **weighted average of the single years in the period** (each year weighted by the city's population that year), so no one page shows it; the tool asks you for one of those years instead, and which year it asks for depends on your email.
 
-Then the **Weighted averages** tab shows the results for each crime rate, and the **Calculations** tab shows the same step-by-step block for each one. The national value boxes for the crime rates are empty: type the national value your assignment tells you to use.
+Then the **Weighted averages** tab shows the results for each crime rate, and the **Calculations** tab shows the same table for the three crime rates. The national crime rates are filled in from the FBI's national figures for the same years (2000, and 2006-2010 and 2020-2024 pooled the same way as the cities). Use them as the national comparison.
 
 ### What to take into your paper (Part 3)
 
-For each crime rate and each period: the weighted average (the typical member's city) and the number of cities with a value. Compare them with the Part 2 results for the same cities.
+For each crime rate and each period: the weighted average (the typical member's city), the national rate, and the number of cities with a value. Compare them with the Part 2 results for the same cities.
 
 ---
 

@@ -54,7 +54,7 @@ The first command writes the three `group-*.tsv` tables (it also rewrites `cours
 node scripts/fetch-ucr-city-crime.mjs <temporary folder>
 Rscript scripts/parse-ucr-city-crime.R <temporary folder> <temporary folder>/ucr-city.csv
 node course/assignments/site/build-crime-years.mjs <temporary folder>/ucr-city.csv
-``` A city with no value is blank and left out of that rate's calculation. No national value is filled in for the crime rates; the student types it.
+``` A city with no value is blank and left out of that rate's calculation. The national crime rates are filled in from `data/national.json` (with the other national values; its `_crime_source` names the sources): 2000 and 2006-2010 from FBI Crime in the United States 2010, Table 1 (offenses and population, pooled the same way as the cities); 2020-2024 from the FBI Crime Data Explorer's national estimated rates, pooled with the FBI national population of each year. The student can change them.
 - The CSV has plain variable names only, for example `poverty_percent_2020_24`. City codes with a leading zero lose it if a spreadsheet opens the file and treats the column as numbers.
 
 ## Publish on GitHub Pages (not done)
@@ -85,6 +85,6 @@ The student types her Northeastern email on Start here (only @northeastern.edu a
 
 ### Video and instructions tab, and the phone check
 
-The **Video and instructions** tab holds the 2-minute overview video (`media/overview.mp4`, captions in `media/overview.vtt`) and the full student instructions. It opens only after the student saves her Northeastern email. A link ending in `#how` (`https://nu-stats.github.io/community-context/#how`) opens that tab directly. The text is written in one place, `STUDENT-INSTRUCTIONS.md`; after editing it run `node course/assignments/site/build-instructions.mjs`, which writes `data/instructions.html` for the tab. The posted PDF is made from the same text.
+The **Video and instructions** tab holds the 2-minute overview video (`media/overview.mp4`, captions in `media/overview.vtt`) and the student instructions, split into sections that a menu at the top shows one at a time: Video, Part 2 assignment (`HANDOUT-ASSIGNMENT.md` and `HANDOUT-DATA.md`), Part 3 assignment (`HANDOUT-ASSIGNMENT-PART3.md`), Using the tool, Learning checks and If something goes wrong (the last three cut from `STUDENT-INSTRUCTIONS.md` at its `##` headings; Learning checks is left out of the menu while `CHECKS_ON` in `gates.js` is false for both parts; it is set part by part, now Part 2 off and Part 3 on). It opens on the assignment of the part that is open. It opens only after the student saves her Northeastern email. A link ending in `#how` (`https://nu-stats.github.io/community-context/#how`) opens that tab directly. After editing any of those Markdown files run `node course/assignments/site/build-instructions.mjs`, which writes one `data/*.html` per section (`instructions`, `checks`, `help`, `handouts`, `part3`). The posted PDF is made from the same text.
 
 On a phone the page shows "Please use a computer" and does not load the tool (`isPhone()` in `app.js`: phone browsers, or a touch screen narrower than 600 pixels). Tablets and computers get through. A phone set to "desktop site" can still get past it.

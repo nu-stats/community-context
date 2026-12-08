@@ -26,18 +26,33 @@
   <section class="tab" id="tab-how" hidden>
     <div class="panel" id="howneed">Type your Northeastern email on the <b>Start here</b> tab and press Save. The video and the instructions open then.</div>
     <div id="howhave" hidden>
-      <p class="noprint"><a href="part2-handouts.pdf" download>Download the Part 2 handouts (PDF)</a>: the assignment and the data instructions, to print or save.</p>
-      <h2>Watch this first (2 minutes)</h2>
-      <video id="overview" controls preload="metadata" playsinline width="900" poster="">
-        <source src="media/overview.mp4" type="video/mp4">
-        <track kind="captions" src="media/overview.vtt" srclang="en" label="English" default>
-        Your browser cannot play this video. Read the instructions below instead.
-      </video>
-      <p class="muted">The same ground as the instructions below: the two parts, the tabs, and the learning checks. Captions are on the CC button.</p>
-      <div id="handouts"></div>
-      <hr>
-      <div id="instructions"></div>
-      <p><button type="button" id="howdone">I have watched the video and read this. Go to Start here</button></p>
+      <!-- One section at a time; the menu picks it (app.js: showHowSection). -->
+      <nav class="howmenu noprint" aria-label="Instructions sections">
+        <button type="button" data-sec="video">Video</button>
+        <button type="button" data-sec="p2">Part 2 assignment</button>
+        <button type="button" data-sec="p3">Part 3 assignment</button>
+        <button type="button" data-sec="tool">Using the tool</button>
+        <button type="button" data-sec="checks">Learning checks</button>
+        <button type="button" data-sec="help">If something goes wrong</button>
+      </nav>
+      <div class="howsec" id="how-video">
+        <h2>Watch this first (2 minutes)</h2>
+        <video id="overview" controls preload="metadata" playsinline width="900" poster="">
+          <source src="media/overview.mp4" type="video/mp4">
+          <track kind="captions" src="media/overview.vtt" srclang="en" label="English" default>
+          Your browser cannot play this video. Read the instructions in the other sections instead.
+        </video>
+        <p class="muted">The same ground as the other sections: the two parts, the tabs, and the learning checks. Captions are on the CC button.</p>
+      </div>
+      <div class="howsec" id="how-p2" hidden>
+        <p class="noprint"><a href="part2-handouts.pdf" download>Download the Part 2 handouts (PDF)</a>: the assignment and the data instructions, to print or save.</p>
+        <div id="handouts"></div>
+      </div>
+      <div class="howsec" id="how-p3" hidden><div id="part3text"></div></div>
+      <div class="howsec" id="how-tool" hidden><div id="instructions"></div></div>
+      <div class="howsec" id="how-checks" hidden><div id="checkstext"></div></div>
+      <div class="howsec" id="how-help" hidden><div id="helptext"></div></div>
+      <p><button type="button" id="howdone">Agreed. Go to Start here</button></p>
     </div>
   </section>
 
@@ -87,14 +102,14 @@
 
     <h2>Task 1. Choose three indicators</h2>
     <p>Two indicators are given: <code>population</code> (a count) and <code>foreign_born_percent</code>. Choose three more above, from poverty_percent, unemployment_percent, median_household_income, bachelors_percent, renter_percent, black_percent and hispanic_percent. You use the same indicators in every period. All five are shown for the 50 cities; the weighted averages are for the three you chose.</p>
-    <div id="crimenote" class="panel" hidden><b>Crime rates (Part 3).</b> overall_crime_rate, violent_crime_rate and property_crime_rate are reported crimes per 100,000 residents, from the FBI Uniform Crime Reporting city tables. 2000 is one year; 2006-2010 and 2020-2024 pool the yearly rates (total offenses divided by total population, times 100,000). Arson is not counted. Some cities have no value for a period (the city did not report, reported incomplete data, or is not in the table; for example Chicago has no rape counts before 2013, so its violent and overall rates are blank for 2000 and 2006-2010). A blank is shown as blank and that city is left out of that rate's calculation: the sum of the weights counts only cities with a value, the plain average uses only those cities, and the step-by-step block shows the number of cities with a value. Fewer cities means your weighted average describes fewer of the 50 cities.</div>
+    <div id="crimenote" class="panel" hidden><b>Crime rates (Part 3).</b> overall_crime_rate, violent_crime_rate and property_crime_rate are reported crimes per 100,000 residents, from the FBI Uniform Crime Reporting city tables. 2000 is one year; 2006-2010 and 2020-2024 pool the yearly rates (total offenses divided by total population, times 100,000). Arson is not counted. Some cities have no value for a period (the city did not report, reported incomplete data, or is not in the table; for example Chicago has no rape counts before 2013, so its violent and overall rates are blank for 2000 and 2006-2010). A blank is shown as blank and that city is left out of that rate's calculation: the sum of the weights counts only cities with a value, the plain average uses only those cities, and the Calculations tab shows the number of cities with a value under each weighted average. Fewer cities means your weighted average describes fewer of the 50 cities.</div>
 
     <h2>Task 2. Find the cities where most of your group lives</h2>
     <p>Open the <b>Top 50</b> tab. It shows the group name and the 50 cities with the most people born in your group, ranked by the period you chose, with the size of your group in each of the three periods. To do it by hand: on the <b>Data</b> tab, click the group_size column for that period to sort largest to smallest. The first 50 rows are your cities.</p>
     <h2>Task 3. Collect the indicators for each city and period</h2>
     <p>The Top 50 tab also shows, for each city, the five indicators (the two given and your three) in all three periods. These are whole-city values.</p>
     <h2>Task 4. Weighted averages</h2>
-    <p>The <b>Weighted averages</b> tab shows two tables: the national values and your weighted averages. The <b>Calculations</b> tab shows how to calculate them and, for each variable and each period, the calculation step by step: the number of cities with a value, the sum of the weights, the sum of weight times value, and the weighted average.</p>
+    <p>The <b>Weighted averages</b> tab shows two tables: the national values and your weighted averages. The <b>Calculations</b> tab shows how to calculate them, with the formula, the steps and your weighted averages.</p>
     <p class="formula">weighted average = SUM(weight x value) / SUM(weight), where the weight is the number of people in your group in that city.</p>
     <p>The national values are filled in (you can change them).</p>
     <p>Tasks 5 and 6 (figures and the written profile) are done outside this site: copy the results into your figures and text.</p>
@@ -133,11 +148,11 @@
       <div id="resultsblock" hidden>
       <p class="muted">A weighted average counts each city in proportion to how many people in your group live there. The plain average counts every city the same.</p>
 
-      <h3>National values and your weighted averages</h3>
-      <p>National (U.S.) values come from Census Bureau tables for the 50 states and DC, with the same definitions as the city values. They are filled in for every indicator and you can change them. Use them in your paper as the national comparison. Beside them are your weighted averages: the value in the city of the average member of your group. How each one is calculated is on the <b>Calculations</b> tab.</p>
+      <h3 id="nat-h3">National values and your weighted averages</h3>
+      <p id="nat-intro">National (U.S.) values come from Census Bureau tables for the 50 states and DC, with the same definitions as the city values. They are filled in for every indicator and you can change them. Use them in your paper as the national comparison. Beside them are your weighted averages: the value in the city of the average member of your group. How each one is calculated is on the <b>Calculations</b> tab.</p>
       <div class="sidebyside">
-        <div><h4>National values</h4><div class="tablewrap"><table id="national" class="calc"></table></div></div>
-        <div><h4>Your weighted averages</h4><div class="tablewrap"><table id="results" class="calc"></table></div></div>
+        <div><h4 id="nat-h4">National values</h4><div class="tablewrap"><table id="national" class="calc"></table></div></div>
+        <div><h4 id="res-h4">Your weighted averages</h4><div class="tablewrap"><table id="results" class="calc"></table></div></div>
       </div>
       <h3>Make a figure</h3>
       <div class="panel" id="figpanel">
@@ -163,13 +178,13 @@
         <p class="formula">weighted average = (sum of group size x value) / (sum of group size)</p>
         <ol class="steps">
           <li>Multiply each city's group size by its value, city by city.</li>
-          <li>Add up those products (the "Sum of (group size x value)" row below).</li>
-          <li>Add up the group sizes (the "Sum of the group sizes" row below).</li>
+          <li>Add up those products.</li>
+          <li>Add up the group sizes.</li>
           <li>Divide the sum from step 2 by the sum from step 3.</li>
         </ol>
         <p class="muted">A city with no value for a variable is left out of that variable's calculation (its weight is not counted either).</p>
         <p class="crimegap muted" hidden>A blank in a crime-rate column means that city has no value for that period (see the note on Start here). It is left out of that rate's calculation.</p>
-        <h3>Step by step, for each variable</h3>
+        <h3>Your weighted averages</h3>
         <div id="calcs"></div>
       </div>
     </div>

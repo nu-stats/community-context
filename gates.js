@@ -5,6 +5,10 @@
 // browser (clearing site data or using another browser gets around it).
 
 // ---- SETTINGS (change them here, in this one place) --------------------------------------
+// The learning checks (A predict, B questions, C look-ups), part by part. false = off for that part: the results and
+// calculations show right away, no value is hidden, and there is no completion code. true = the checks run.
+const CHECKS_ON = { '2': false, '3': true };
+const checksOn = () => !!CHECKS_ON[$('part').value];
 // The weighted-average video. A YouTube or Vimeo "embed" address (https://www.youtube.com/embed/...)
 // or a direct .mp4 / .webm file both work. While it is empty the page shows a marked placeholder.
 const VIDEO_URL = 'media/weighted-average.mp4'; // captions: the same name ending in .vtt
@@ -218,7 +222,7 @@ function pickSpots() {
     return { i, ...c, typed: '', ok: false };
   });
 }
-const isMasked = (i, v, p) => !!(gate && !gate.done && gate.spots.some((s) => s.i === i && s.v === v && s.p === p));
+const isMasked = (i, v, p) => !!(checksOn() && gate && !gate.done && gate.spots.some((s) => s.i === i && s.v === v && s.p === p));
 const shownCell = (i, v, p) => (isMasked(i, v, p) ? '<span class="lookup">look up</span>' : cell(values(p, v)[i]));
 
 async function fingerprint(code, v, p, k) {
@@ -278,6 +282,12 @@ function gatesRender() {
   clearInterval(lockTimer);
   if (!box) return;
   if (!current || !gate) { box.innerHTML = ''; return; }
+  if (!checksOn()) {
+    box.innerHTML = ''; box.hidden = true;
+    results.hidden = false; $('calcblock').hidden = false; $('calcwait').hidden = true;
+    return;
+  }
+  box.hidden = false;
   releaseLock();
   results.hidden = !gate.done;
   $('calcblock').hidden = !gate.done;

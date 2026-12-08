@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /**
- * Turns STUDENT-INSTRUCTIONS.md into data/instructions.html, which the Instructions tab loads.
+ * Turns STUDENT-INSTRUCTIONS.md, the two Part 2 handouts and the Part 3 handout into the HTML files the
+ * Video and instructions tab loads (one per section: data/instructions.html, checks.html, help.html,
+ * handouts.html and part3.html).
  * The Markdown file stays the one place the instructions are written (it is also what the handout
  * PDF is made from), so edit that file and run this script again:
  *
@@ -98,7 +100,21 @@ closeLists();
 return out.join('\n');
 }
 
-writeFileSync(join(here, 'data', 'instructions.html'), toHtml(read('STUDENT-INSTRUCTIONS.md')));
+// The Video and instructions tab shows one section at a time (a menu at the top picks it). STUDENT-INSTRUCTIONS.md
+// is cut at its ## headings: the learning checks and the troubleshooting list get their own sections, and the rest
+// (how to use the tool, Part 2 and Part 3 steps) is the "Using the tool" section.
+const OWN_SECTION = { 'The learning checks': 'checks', 'If something goes wrong': 'help' };
+const parts = { tool: [], checks: [], help: [] };
+const trimRules = (md) => md.replace(/^(\s*---\s*\n)+/, '').replace(/(\n\s*---\s*)+\s*$/, '\n');
+read('STUDENT-INSTRUCTIONS.md').split(/\n(?=## )/).forEach((chunk) => {
+  const head = (chunk.match(/^## (.*)/) || [])[1];
+  parts[OWN_SECTION[head] || 'tool'].push(trimRules(chunk));
+});
+writeFileSync(join(here, 'data', 'instructions.html'), toHtml(parts.tool.join('\n\n')));
+writeFileSync(join(here, 'data', 'checks.html'), toHtml(parts.checks.join('\n\n')));
+writeFileSync(join(here, 'data', 'help.html'), toHtml(parts.help.join('\n\n')));
+// Part 3: the assignment, written in the same style as the Part 2 handout.
+writeFileSync(join(here, 'data', 'part3.html'), toHtml(read('HANDOUT-ASSIGNMENT-PART3.md')));
 
 // The two handouts (the assignment, and getting and checking the data) open first on the tab.
 // The figure-download section is left out until the tool has that button.
@@ -115,4 +131,4 @@ const handouts = [
   read('HANDOUT-DATA.md'),
 ].join('\n\n---\n\n');
 writeFileSync(join(here, 'data', 'handouts.html'), toHtml(handouts));
-console.log('data/instructions.html and data/handouts.html written');
+console.log('data/instructions.html, checks.html, help.html, part3.html and handouts.html written');

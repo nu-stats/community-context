@@ -9,12 +9,18 @@ const MENU = ['poverty_percent', 'unemployment_percent', 'median_household_incom
 const CRIME = ['overall_crime_rate', 'violent_crime_rate', 'property_crime_rate'];
 const VARIABLES = [...GIVEN, ...MENU, ...CRIME];
 const COUNTS = ['population', 'median_household_income']; // whole numbers, shown with thousands separators
+// Part 3 (crime): the period headings are years (the FBI counts crimes by year, not by Census or survey).
+const isCrimePart = () => $('part') && $('part').value === '3';
+const CRIME_PERIOD_LABEL = { '2000': '2000', '2006_10': '2006-2010', '2020_24': '2020-2024' };
+const periodLabel = (p) => (isCrimePart() ? CRIME_PERIOD_LABEL[p] : PERIOD_LABEL[p]);
+const CRIME_UNIT = 'reported crimes per 100,000 residents';
 const TOP = 50;
 // National values the course provides. The student types the others.
 const national = {
   population: { '2000': '281421906', '2006_10': '303965272', '2020_24': '334922499' }, // 50 states and DC, same tables as the city data
   foreign_born_percent: { '2000': '11.1', '2006_10': '12.7', '2020_24': '14.1' },
 };
+// The menu indicators and the crime rates are filled in from data/national.json (its _crime_source says where the crime rates come from).
 for (const v of [...MENU, ...CRIME]) national[v] = { '2000': '', '2006_10': '', '2020_24': '' };
 
 // Median household income is in each period's own dollars (1999, 2010, 2024). The switch on
@@ -86,20 +92,45 @@ function saveEmail() {
   window.scrollTo(0, 0);
 }
 // The video and the instructions open once the email is saved (they are part of the tool, not a
-// separate handout). The text comes from data/instructions.html, built from STUDENT-INSTRUCTIONS.md.
+// separate handout). The tab shows one section at a time, picked from the menu at its top. The texts are
+// built by build-instructions.mjs from STUDENT-INSTRUCTIONS.md and the handouts (one data/*.html per section).
+const HOW_FILES = { handouts: 'handouts', part3text: 'part3', instructions: 'instructions', checkstext: 'checks', helptext: 'help' };
 let instructionsLoaded = false;
+function showHowSection(sec) {
+  document.querySelectorAll('.howsec').forEach((s) => (s.hidden = s.id !== 'how-' + sec));
+  document.querySelectorAll('.howmenu button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.sec === sec)));
+  if (sec !== 'video' && $('overview')) $('overview').pause();
+}
 async function showHow() {
   const ok = emailOk(studentEmail);
   $('howneed').hidden = ok;
   $('howhave').hidden = !ok;
   if (!ok || instructionsLoaded) return;
   instructionsLoaded = true;
+  document.querySelectorAll('.howmenu button').forEach((b) => b.addEventListener('click', () => showHowSection(b.dataset.sec)));
+  // The learning checks section is left out of the menu while the checks are off for both parts (gates.js).
+  if (typeof CHECKS_ON !== 'undefined' && !Object.values(CHECKS_ON).some(Boolean)) document.querySelector('.howmenu [data-sec=checks]').hidden = true;
+  // A link to a heading in another section (for example #the-learning-checks) opens that section.
+  $('howhave').addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    const target = a && a.getAttribute('href').length > 1 && document.getElementById(a.getAttribute('href').slice(1));
+    const sec = target && target.closest('.howsec');
+    if (!sec) return;
+    e.preventDefault();
+    showHowSection(sec.id.replace('how-', ''));
+    target.scrollIntoView();
+  });
+  // It opens on the assignment of the part that is open (Part 3 while it is open).
+  showHowSection(partOpen('3') ? 'p3' : 'p2');
   try {
-    // The two handouts (the assignment, then getting and checking the data) come first.
-    $('handouts').innerHTML = await fetch('data/handouts.html').then((r) => r.text());
-    $('instructions').innerHTML = await fetch('data/instructions.html').then((r) => r.text());
+    await Promise.all(Object.entries(HOW_FILES).map(async ([id, f]) => {
+      const r = await fetch(`data/${f}.html`);
+      if (!r.ok) throw new Error(f);
+      $(id).innerHTML = await r.text();
+    }));
   } catch (x) {
     instructionsLoaded = false;
+    document.querySelectorAll('.howsec').forEach((s) => (s.hidden = s.id !== 'how-tool'));
     $('instructions').innerHTML = '<p class="err">The instructions did not load. Reload the page.</p>';
   }
 }
@@ -142,10 +173,10 @@ async function start() {
     $('problem').textContent = 'The data files did not load (' + e.message + '). Open this page from a web server, not by double-clicking the file. See README.md.';
     return;
   }
-  // National values for the menu indicators (computed from the Census Bureau's U.S.-level tables); optional.
+  // National values for the menu indicators (Census Bureau U.S.-level tables) and the crime rates (FBI national estimates); optional.
   try {
     const n = await fetch('data/national.json').then((r) => (r.ok ? r.json() : null));
-    if (n) for (const p of PERIODS) for (const v of MENU) if (n[p] && n[p][v] !== undefined) national[v][p] = v.endsWith('_percent') ? Number(n[p][v]).toFixed(1) : String(n[p][v]);
+    if (n) for (const p of PERIODS) for (const v of [...MENU, ...CRIME]) if (n[p] && n[p][v] !== undefined) national[v][p] = v.endsWith('_percent') || CRIME.includes(v) ? Number(n[p][v]).toFixed(1) : String(n[p][v]);
   } catch (e) { /* the student can type them */ }
   const order = groups.names.map((n, i) => [n, i]).sort((a, b) => a[0].localeCompare(b[0]));
   fill($('group'), [['', 'Choose a group...'], ...order.map(([n, i]) => [String(i), n])], '');
@@ -199,6 +230,16 @@ function setPart() {
   });
   $('crimenote').hidden = !crime;
   document.querySelectorAll('.crimegap').forEach((e) => (e.hidden = !crime));
+  // The national values section speaks about crime in Part 3.
+  $('nat-h3').textContent = crime ? 'Crime rates: the nation and the cities where your group lives' : 'National values and your weighted averages';
+  $('nat-intro').innerHTML = crime
+    ? 'Crime rates are <b>reported crimes per 100,000 residents</b>, from the FBI Uniform Crime Reporting program (arson not counted). 2000 is one year; 2006-2010 and 2020-2024 pool five years, the same way as the city rates. ' +
+      'The national crime rates are the FBI\'s estimates for the whole United States; the population and foreign-born rows come from the Census Bureau, as in Part 2. You can change any national value. Use them in your paper as the national comparison. ' +
+      'Beside them are your weighted averages: the crime rate in the city of the average member of your group. How each one is calculated is on the <b>Calculations</b> tab.'
+    : 'National (U.S.) values come from Census Bureau tables for the 50 states and DC, with the same definitions as the city values. They are filled in for every indicator and you can change them. Use them in your paper as the national comparison. Beside them are your weighted averages: the value in the city of the average member of your group. How each one is calculated is on the <b>Calculations</b> tab.';
+  $('nat-h4').textContent = crime ? 'United States' : 'National values';
+  $('res-h4').textContent = crime ? 'Where your group lives (weighted averages)' : 'Your weighted averages';
+  $('fignat').parentElement.lastChild.textContent = crime ? ' Compare with the national crime rate' : ' Compare with the national values';
 }
 
 function render() {
@@ -321,14 +362,31 @@ function natNumber(v, p) {
 }
 function natText(v, p) {
   const s = String(national[v][p]);
-  return COUNTS.includes(v) && natNumber(v, p) !== null ? int(natNumber(v, p)) : s;
+  if (natNumber(v, p) === null) return s;
+  if (COUNTS.includes(v)) return int(natNumber(v, p));
+  return CRIME.includes(v) ? dec(natNumber(v, p)) : s; // crime rates with a thousands separator, like the weighted averages
 }
+
+// The rows of the national and weighted-average tables. Part 3 puts a divider row above the Census rows and
+// above the crime rates; both tables get the same rows, so they stay lined up side by side.
+function natRows() {
+  if (!isCrimePart()) return current.shown.map((v) => ({ v }));
+  const out = [];
+  current.shown.forEach((v) => {
+    if (v === GIVEN[0]) out.push({ section: 'Census Bureau' });
+    if (v === current.vars[0]) out.push({ section: 'Crime rates (' + CRIME_UNIT + ', FBI)' });
+    out.push({ v });
+  });
+  return out;
+}
+const sectionRow = (text, cols) => `<tr class="section"><td colspan="${cols}">${esc(text)}</td></tr>`;
 
 function drawNational() {
   const t = $('national');
-  let h = '<thead><tr><th class="l">variable</th>' + PERIODS.map((p) => `<th>${PERIOD_LABEL[p]}</th>`).join('') + '</tr></thead><tbody>';
-  current.shown.forEach((v) => {
-    h += `<tr><td class="l">${v}</td>` + PERIODS.map((p) => `<td><input type="text" inputmode="decimal" autocomplete="off" aria-label="${v} ${PERIOD_LABEL[p]}" data-v="${v}" data-p="${p}" value="${esc(natText(v, p))}"></td>`).join('') + '</tr>';
+  let h = '<thead><tr><th class="l">variable</th>' + PERIODS.map((p) => `<th>${periodLabel(p)}</th>`).join('') + '</tr></thead><tbody>';
+  natRows().forEach(({ v, section }) => {
+    if (section) { h += sectionRow(section, 1 + PERIODS.length); return; }
+    h += `<tr><td class="l">${v}</td>` + PERIODS.map((p) => `<td><input type="text" inputmode="decimal" autocomplete="off" aria-label="${v} ${periodLabel(p)}" data-v="${v}" data-p="${p}" value="${esc(natText(v, p))}"></td>`).join('') + '</tr>';
   });
   t.innerHTML = h + '</tbody>';
   t.querySelectorAll('input').forEach((el) => el.addEventListener('input', () => {
@@ -356,9 +414,10 @@ function calc(v, p) {
 function drawResults() {
   const fmt = (v, x) => (x === null ? '' : COUNTS.includes(v) || isMoney(v) ? int(x) : dec(x));
   // No variable column: this table sits right beside the national values table and its rows line up with it.
-  let h = '<thead><tr>' + PERIODS.map((p) => `<th>${PERIOD_LABEL[p]}</th>`).join('') + '</tr></thead><tbody>';
-  current.shown.forEach((v) => {
-    h += '<tr>' + PERIODS.map((p) => `<td><input type="text" readonly tabindex="-1" aria-label="weighted average ${v} ${PERIOD_LABEL[p]}" value="${esc(fmt(v, calc(v, p).weighted))}"></td>`).join('') + '</tr>';
+  let h = '<thead><tr>' + PERIODS.map((p) => `<th>${periodLabel(p)}</th>`).join('') + '</tr></thead><tbody>';
+  natRows().forEach(({ v, section }) => {
+    if (section) { h += sectionRow(' ', PERIODS.length); return; } // blank divider, level with the one beside it
+    h += '<tr>' + PERIODS.map((p) => `<td><input type="text" readonly tabindex="-1" aria-label="weighted average ${v} ${periodLabel(p)}" value="${esc(fmt(v, calc(v, p).weighted))}"></td>`).join('') + '</tr>';
   });
   $('results').innerHTML = h + '</tbody>';
 }
@@ -367,19 +426,15 @@ function drawCalcs() {
   if (!current) return;
   drawResults();
   drawFigPanel();
-  let h = '';
+  // One table: the weighted average of each chosen variable, by period, with the number of cities that have a value
+  // under it (a city with no value is left out, so fewer cities can be counted than the 50).
+  const fmt = (v, x) => (x === null ? 'no group residents' : COUNTS.includes(v) || isMoney(v) ? int(x) : dec(x));
+  let h = '<div class="tablewrap" style="max-width:760px"><table class="calc"><thead><tr><th class="l">variable</th>' +
+    PERIODS.map((p) => `<th>${periodLabel(p)}</th>`).join('') + '</tr></thead><tbody>';
   current.vars.forEach((v) => {
-    const res = PERIODS.map((p) => calc(v, p));
-    const row = (label, f, cls = '') => `<tr class="${cls}"><td class="l">${label}</td>` + PERIODS.map((p, k) => `<td>${f(res[k], k)}</td>`).join('') + '</tr>';
-    h += `<h3>${esc(v)}</h3><div class="tablewrap" style="max-width:760px"><table class="calc"><thead><tr><th class="l"></th>` +
-      PERIODS.map((p) => `<th>${PERIOD_LABEL[p]}</th>`).join('') + '</tr></thead><tbody>' +
-      row('Number of cities with a value', (r) => r.n) +
-      row('Sum of the group sizes (the weights)', (r) => int(r.sumW)) +
-      row('Sum of (group size x value)', (r) => int(r.sumWV)) +
-      row('Weighted average = sum of (group size x value) / sum of the group sizes', (r) => (r.weighted === null ? 'no group residents' : dec(r.weighted)), 'key') +
-      '</tbody></table></div>';
+    h += `<tr><td class="l">${esc(v)}</td>` + PERIODS.map((p) => { const r = calc(v, p); return `<td>${fmt(v, r.weighted)}<span class="ncities">${r.n} of ${current.rows.length} cities</span></td>`; }).join('') + '</tr>';
   });
-  $('calcs').innerHTML = h;
+  $('calcs').innerHTML = h + '</tbody></table></div>';
 }
 
 // ---- Make a figure: one indicator's weighted averages, optionally beside the national values ----
@@ -388,7 +443,8 @@ const figFmt = (v, x) => (x === null || x === undefined ? '' : isMoney(v) ? '$' 
 function figDefaultTitle() {
   const v = $('figvar').value;
   const dollars = isMoney(v) && $('real').checked ? ' (2024 dollars)' : '';
-  return `${figLabel(v)}${dollars} in the cities where people born in ${groups.names[current.g]} live${$('fignat').checked ? ', compared with the nation' : ''}: 2000, 2006-2010 and 2020-2024`;
+  const unit = CRIME.includes(v) ? ' (' + CRIME_UNIT + ')' : '';
+  return `${figLabel(v)}${dollars}${unit} in the cities where people born in ${groups.names[current.g]} live${$('fignat').checked ? ', compared with the nation' : ''}: 2000, 2006-2010 and 2020-2024`;
 }
 function drawFigPanel() {
   const sel = $('figvar');
@@ -399,7 +455,7 @@ function drawFigPanel() {
 }
 function figRows() {
   const v = $('figvar').value;
-  return PERIODS.map((p) => ({ label: PERIOD_LABEL[p], weighted: calc(v, p).weighted, national: natNumber(v, p) }));
+  return PERIODS.map((p) => ({ label: periodLabel(p), weighted: calc(v, p).weighted, national: natNumber(v, p) }));
 }
 function figCanvas() {
   const v = $('figvar').value;
@@ -435,7 +491,7 @@ function figCanvas() {
   x.strokeStyle = '#111'; x.beginPath(); x.moveTo(L, T); x.lineTo(L, T + ph); x.lineTo(W - R, T + ph); x.stroke();
   // bars
   const series = [{ key: 'weighted', name: 'Weighted average (average member of the group)', color: '#c8102e' }];
-  if (withNat) series.push({ key: 'national', name: 'National value', color: '#555' });
+  if (withNat) series.push({ key: 'national', name: CRIME.includes(v) ? 'United States (FBI national estimate)' : 'National value', color: '#555' });
   const gw = pw / data.length, bw = Math.min(110, (gw * 0.7) / series.length);
   x.textAlign = 'center';
   data.forEach((d, k) => {
@@ -451,17 +507,21 @@ function figCanvas() {
   });
   // y axis label
   x.save(); x.translate(24, T + ph / 2); x.rotate(-Math.PI / 2); x.font = '15px Arial, sans-serif'; x.fillStyle = '#111';
-  x.fillText(figLabel(v) + (isMoney(v) && $('real').checked ? ' (2024 dollars)' : ''), 0, 0); x.restore();
+  x.fillText(figLabel(v) + (isMoney(v) && $('real').checked ? ' (2024 dollars)' : '') + (CRIME.includes(v) ? ' per 100,000 residents' : ''), 0, 0); x.restore();
   // legend
   x.textAlign = 'left'; x.font = '15px Arial, sans-serif';
   let lx = L, ly = H - 52;
   series.forEach((s) => { x.fillStyle = s.color; x.fillRect(lx, ly - 12, 14, 14); x.fillStyle = '#111'; x.fillText(s.name, lx + 20, ly); lx += 40 + x.measureText(s.name).width; });
   // sources
   x.fillStyle = '#555'; x.font = '12px Arial, sans-serif';
-  x.fillText('Sources: U.S. Census Bureau, Census 2000 (SF3); American Community Survey 5-year estimates 2006-2010 and 2020-2024.', L, H - 30);
+  x.fillText(figSource(v), L, H - 30);
   x.fillText('Whole-city values, weighted by the number of group members in each of the 50 cities.', L, H - 14);
   return c;
 }
+// Crime figures: the rates are FBI; the weights (group sizes) are Census.
+const figSource = (v) => (CRIME.includes(v)
+  ? 'Sources: FBI Uniform Crime Reporting (2000; 2006-2010 and 2020-2024 pooled); group sizes from the U.S. Census Bureau.'
+  : 'Sources: U.S. Census Bureau, Census 2000 (SF3); American Community Survey 5-year estimates 2006-2010 and 2020-2024.');
 function figSave(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name;
@@ -480,7 +540,7 @@ function downloadFigure() {
     const lines = [q($('figtitle').value), ['period', 'weighted_average'].concat(withNat ? ['national_value'] : []).join(',')];
     const rnd = (x) => (x === null || x === undefined ? '' : COUNTS.includes(v) || isMoney(v) ? Math.round(x) : Math.round(x * 10) / 10);
     figRows().forEach((d) => lines.push([d.label, rnd(d.weighted), ...(withNat ? [rnd(d.national)] : [])].map(q).join(',')));
-    lines.push('', q('Sources: U.S. Census Bureau, Census 2000 (SF3); American Community Survey 2006-2010 and 2020-2024. Whole-city values, weighted by group size in the 50 cities.'));
+    lines.push('', q(figSource(v) + ' Whole-city values, weighted by group size in the 50 cities.'));
     const blob = new Blob(['﻿', lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
     setTimeout(() => figSave(blob, base + '.csv'), kind === 'both' ? 400 : 0);
   }
