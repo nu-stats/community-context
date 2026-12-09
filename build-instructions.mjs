@@ -116,19 +116,8 @@ writeFileSync(join(here, 'data', 'help.html'), toHtml(parts.help.join('\n\n')));
 // Part 3: the assignment, written in the same style as the Part 2 handout.
 writeFileSync(join(here, 'data', 'part3.html'), toHtml(read('HANDOUT-ASSIGNMENT-PART3.md')));
 
-// The two handouts (the assignment, and getting and checking the data) open first on the tab.
-// The figure-download section is left out until the tool has that button.
-const dropSection = (md, heading) => {
-  const start = md.indexOf('### ' + heading);
-  if (start < 0) return md;
-  const end = md.indexOf('\n### ', start + 4);
-  return md.slice(0, start) + (end < 0 ? '' : md.slice(end + 1));
-};
-const handouts = [
-  read('HANDOUT-ASSIGNMENT.md')
-    .replace('(see the separate data instructions handout)', '(see Getting and checking the data, below)')
-    .replace(/ In the tool you choose the indicator.*?\(see the data instructions handout\)\./, ''),
-  read('HANDOUT-DATA.md'),
-].join('\n\n---\n\n');
+// Part 2: the assignment, in the same layout as Part 3 (the tool steps are in the Using the tool section).
+// HANDOUT-DATA.md (getting and checking the data) is left off the site; it is only used for the printed handout.
+const handouts = read('HANDOUT-ASSIGNMENT.md');
 writeFileSync(join(here, 'data', 'handouts.html'), toHtml(handouts));
 console.log('data/instructions.html, checks.html, help.html, part3.html and handouts.html written');
